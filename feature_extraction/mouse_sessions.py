@@ -11,7 +11,7 @@ class Session:
 
         # Session features
         self.num_actions = len(actions)
-        self.total_duration = actions[-1].events[-1].time - actions[0].events[0].time
+        self.total_duration = actions[-1].events[-1].time - actions[0].events[0].time if actions else 0.0
 
         # Mouse Move Action Features
         self.mm_avg_v = self.mm_sd_v = self.mm_max_v = self.mm_min_v = 0

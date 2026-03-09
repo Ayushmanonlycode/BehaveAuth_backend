@@ -1,258 +1,377 @@
-# IMAP Bot AnaLyzer (IMAPBotLyzer)
+# BehaveAuth – Continuous Authentication Using Behavioral Biometrics
 
-Credential stuffing is an attack that obtains stolen account credentials, usually sourced from data breaches. It is a technique used to exploit the fact that many people use the same username and password for multiple accounts.
-Credential stuffing has become a great matter of concern for the Internet Mail Access Protocol (IMAP), a popular method for accessing electronic mail and news messages maintained on a remote server. A significant vulnerability in IMAP and other legacy email protocols is that it cannot support MFA and depends on only a username and password for authentication, leaving it susceptible to credential stuffing.
+## 1. Project Title and Overview
 
-As bots generally carry out credential stuffing attacks, a promising countermeasure is to identify and block them before they can login. Our objective is to use two types of behavioral biometrics -  mouse dynamics and keystroke dynamics - for profiling human and bot to distinguish between them. In this project,  we introduced a supervised learning bot detection system using mouse and keystroke dynamics and compared the classification of the Random Forest(RF), Decision Tree(DT), Support Vector Machine(SVM), and K-Nearest Neighbors(KNN) machine learning algorithms to identify which model achieves the best overall result.
+**BehaveAuth** is a real-time continuous authentication backend designed to verify user identity using behavioral biometrics.
 
+Traditional authentication mechanisms, such as passwords or one-time login verification, are vulnerable to session hijacking, credential theft, and terminal takeover. Once an attacker bypasses the initial login, the system implicitly trusts the active session indefinitely.
 
-## Extracted Features
+Continuous authentication solves this by constantly evaluating _how_ a user interacts with the system. This project transforms the former IMAPBotLyzer behavioral feature extraction system—initially built for bot vs. human classification—into a robust anomaly-based continuous authentication backend.
 
-To distinguish between human and bot, A GUI is developed to capture key and mouse events from both bot and human. Four temporal features are extracted from keystroke data which are:
+BehaveAuth computes a dynamic **trust score** for each behavioral window during an active session by evaluating:
 
-1. Hold time
-2. Inter-key Latency
-3. Press time
-4. Release time
+- **Keystroke dynamics**
+- **Mouse dynamics**
+- **Machine learning anomaly detection**
 
-To extract mouse features, the mouse events are parsed and grouped to form actions. The type of actions are: Mouse move(MM), Point and Click(PC), and Drag and Drop(DD). From each action, ten features are extracted which are:
+If the ongoing behavior significantly deviates from the user's historic profile, the system can prompt for re-authentication or immediately terminate the session.
 
-1. Tangential velocity
-2. Acceleration
-3. Jerk
-4. Duration
-5. Straightness
-6. Number of events(points)
-7. Curvature
-8. Maximum deviation
-9. Sum of angles
-10. Click time(PC actions)
+---
 
-After computing the set of features values for each mouse and keystroke feature, the average, standard deviation, maximum, and minimum values are calculated over each set of actions. Three additional features are calculated: the total time taken to complete the typing activity; the total time taken to complete the mouse activities; and the total number of mouse actions. In the end, a total of 131 features are calculated from keystroke and mouse movements which are:
+## 2. System Architecture
 
-### Keystroke:
+The continuous authentication pipeline operates in real-time on streaming biometric data.
 
-* Total time taken (typing activity)
-* Average hold time
-* Max hold time
-* Min hold time
-* SD hold time
-* Average CPR time
-* Max CPR time
-* Min CPR time
-* SD CPR time
-* Average Release Latency
-* Max Release Latency
-* Min Release Latency
-* SD Release Latency
-* Average Press Latency
-* Max Press Latency
-* Min Press Latency
-* SD Press Latency
+1. **User Interaction**: The user interacts with the client application (web or desktop).
+2. **Behavioral Event Capture**: Raw keystrokes and mouse movements are captured.
+3. **Event Window Buffer**: Events are aggregated into contiguous 5–10 second temporal windows.
+4. **Feature Extraction**: Raw events are processed into a unified statistical feature vector.
+5. **Feature Normalization**: The vector is scaled using the user's baseline standard distribution.
+6. **Isolation Forest Model**: An anomaly detection inference evaluates the vector against the user's trained profile.
+7. **Trust Score Calculation**: The raw anomaly score is mapped against learned behavioral percentiles to yield a probability.
+8. **Decision Engine**: The trust score is evaluated against configured security policies.
+9. **Security Action**: The backend responds with `ALLOW`, `REAUTHENTICATE`, or `TERMINATE`.
 
+---
 
-### Mouse:
+## 3. Behavioral Biometrics Used
 
-* Total number of mouse actions (MM, PC, and DD)
-* Total time taken (mouse activities)
-* Average Velocity (MM actions)
-* SD Velocity (MM actions)
-* Max Velocity (MM actions)
-* Min Velocity (MM actions)
-* Average Acceleration (MM actions)
-* SD Acceleration (MM actions)
-* Max Acceleration (MM actions)
-* Min Acceleration (MM actions)
-* Average Jerk (MM actions)
-* SD Jerk (MM actions)
-* Max Jerk (MM actions)
-* Min Jerk (MM actions)
-* Average Duration (MM actions)
-* SD Duration (MM actions)
-* Max Duration (MM actions)
-* Min Duration (MM actions)
-* Average Straightness (MM actions)
-* SD Straightness (MM actions)
-* Max Straightness (MM actions)
-* Min Straightness (MM actions)
-* Average Number of Points (MM actions)
-* SD Number of Points (MM actions)
-* Max Number of Points (MM actions)
-* Min Number of Points (MM actions)
-* Average Curvature (MM actions)
-* SD Curvature (MM actions)
-* Max Curvature (MM actions)
-* Min Curvature (MM actions)
-* Average Sum of Angles (MM actions)
-* SD Sum of Angles (MM actions)
-* Max Sum of Angles (MM actions)
-* Min Sum of Angles (MM actions)
-* Average Max Deviation (MM actions)
-* SD Max Deviation (MM actions)
-* Max Max Deviation (MM actions)
-* Min Max Deviation (MM actions)
-* Average Velocity (PC actions)
-* SD Velocity (PC actions)
-* Max Velocity (PC actions)
-* Min Velocity (PC actions)
-* Average Acceleration (PC actions)
-* SD Acceleration (PC actions)
-* Max Acceleration (PC actions)
-* Min Acceleration (PC actions)
-* Average Jerk (PC actions)
-* SD Jerk (PC actions)
-* Max Jerk (PC actions)
-* Min Jerk (PC actions)
-* Average Duration (PC actions)
-* SD Duration (PC actions)
-* Max Duration (PC actions)
-* Min Duration (PC actions)
-* Average Straightness (PC actions)
-* SD Straightness (PC actions)
-* Max Straightness (PC actions)
-* Min Straightness (PC actions)
-* Average Number of Points (PC actions)
-* SD Number of Points (PC actions)
-* Max Number of Points (PC actions)
-* Min Number of Points (PC actions)
-* Average Curvature (PC actions)
-* SD Curvature (PC actions)
-* Max Curvature (PC actions)
-* Min Curvature (PC actions)
-* Average Sum of Angles (PC actions)
-* SD Sum of Angles (PC actions)
-* Max Sum of Angles (PC actions)
-* Min Sum of Angles (PC actions)
-* Average Max Deviation (PC actions)
-* SD Max Deviation (PC actions)
-* Max Max Deviation (PC actions)
-* Min Max Deviation (PC actions)
-* Average Click Time (PC actions)
-* SD Click Time (PC actions)
-* Max Click Time (PC actions)
-* Min Click Time (PC actions)
-* Average Velocity (DD actions)
-* SD Velocity (DD actions)
-* Max Velocity (DD actions)
-* Min Velocity (DD actions)
-* Average Acceleration (DD actions)
-* SD Acceleration (DD actions)
-* Max Acceleration (DD actions)
-* Min Acceleration (DD actions)
-* Average Jerk (DD actions)
-* SD Jerk (DD actions)
-* Max Jerk (DD actions)
-* Min Jerk (DD actions)
-* Average Duration (DD actions)
-* SD Duration (DD actions)
-* Max Duration (DD actions)
-* Min Duration (DD actions)
-* Average Straightness (DD actions)
-* SD Straightness (DD actions)
-* Max Straightness (DD actions)
-* Min Straightness (DD actions)
-* Average Number of Points (DD actions)
-* SD Number of Points (DD actions)
-* Max Number of Points (DD actions)
-* Min Number of Points (DD actions)
-* Average Curvature (DD actions)
-* SD Curvature (DD actions)
-* Max Curvature (DD actions)
-* Min Curvature (DD actions)
-* Average Sum of Angles (DD actions)
-* SD Sum of Angles (DD actions)
-* Max Sum of Angles (DD actions)
-* Min Sum of Angles (DD actions)
-* Average Max Deviation (DD actions)
-* SD Max Deviation (DD actions)
-* Max Max Deviation (DD actions)
-* Min Max Deviation (DD actions)
+The system extracts distinct dynamic capabilities from standard input devices over temporal windows.
 
+### Keystroke Dynamics
 
-## Overview
+Keystroke events measure the rhythm and latency of user typing patterns. Extracted metrics include:
 
+- **Hold Time**: The duration a key is physically depressed (key press → key release).
+- **Press Latency**: The time between consecutive key press events (flight time).
+- **Release Latency**: The time between consecutive key release events.
+- **CPR Time**: The time between releasing one key and pressing the next.
+- **Typing Duration**: The total elapsed time for the sequence.
 
-There are multiple modules in the program:
-* `app` is the GUI with the three tasks to complete, namely:
-  * Typing a specified word 10 times
-  * Clicking a moving ball 10 times
-  * Sorting 8 fruits and animals into boxes
-* `bot` contains two bot scripts that are meant to be run simultaneously with the GUI program to complete the tasks automatically
-* `feature_extraction` calculates the various mouse and keystroke features from the user's mouse and keystroke data
-* `classification` creates the feature data sets, implements the learning algorithms, and runs the cross validation to calculate four scores:
-  * Precision
-  * Recall
-  * Accuracy
-  * F-score
-* `util` contains helper functions
+For each sequence metric, the system computes the statistical aggregates: `mean`, `standard deviation`, `minimum`, and `maximum`.
 
-## Dependencies
+### Mouse Dynamics
 
+Mouse actions evaluate the physical kinematics and spatial control of the user's cursor.
+Extracted features include:
 
-* Pillow
-* PyAutoGUI
-* Matplotlib
-* NumPy
-* OpenCV
-* Pandas
-* pynput
-* Scikit-learn
-* SciPy
+- **Velocity**
+- **Acceleration**
+- **Jerk** (Derivative of acceleration)
+- **Curvature**
+- **Straightness**
+- **Maximum Deviation**
+- **Click Duration**
 
+Mouse segments are categorized by the logical intention of the behavior:
 
-## How to Use
+- **Mouse Move (MM)**: Standard cursor navigation.
+- **Point and Click (PC)**: Cursor targeting leading to a button press.
+- **Drag and Drop (DD)**: Movement while a button state is actively held.
 
+Statistical aggregates are computed for each unique action type to capture unique spatial identifiers.
 
-### Running the app
-To run the app without the bots:
-```shell
-python3 app/app.py human
-```
-To run the app with the simple bot, open two terminal windows or tabs:
-```shell
-# Run this in the first window/tab
-python3 app/app.py simple
-# Run this in the second window/tab
-python3 bot/simple_bot.py
-```
-Similarly, to run the app with the advanced bot:
-```shell
-# Run this in the first window/tab
-python3 app/app.py advanced
-# Run this in the second window/tab
-python3 bot/advanced_bot.py
+---
+
+## 4. Feature Vector
+
+The extracted behavioral signals are consolidated into a numerical feature vector suitable for machine learning inference.
+
+Mathematical anomalies and temporal variances are represented as floating-point metrics. The system produces approximately **131 behavioral features**.
+
+_Example Feature Vector (partial):_
+
+```json
+[
+  3.88,
+  0.099,
+  0.109,
+  0.091,
+  0.005,
+  0.298,
+  0.332,
+  0.262,
+  ...
+]
 ```
 
-The mouse and keystroke data are saved under **data/events/**.
+---
 
-### Running the Feature Extraction
-```shell
-python3 feature_extraction/extract_features.py
+## 5. Machine Learning Model
+
+BehaveAuth utilizes **Anomaly Detection** rather than binary classification.
+
+In a continuous authentication context, we only have access to legitimate user data during enrollment. Impostor behavior is practically infinite and unknown. Therefore, the system defines what is _normal_ for the user, and flags everything else as an anomaly.
+
+**Model:** `sklearn.ensemble.IsolationForest`
+
+**Configuration:**
+
+```python
+IsolationForest(
+    n_estimators=100,
+    contamination=0.05,
+    random_state=42
+)
 ```
 
-The mouse and keystroke features are saved under **data/features***.
+A **separate model and standard scaler instance is exclusively trained and persisted per user** to maintain individualized behavioral boundaries.
 
-### Running the cross validation
-```shell
-python3 classification/classification.py
+---
 
+## 6. Trust Score System
+
+The Isolation Forest outputs raw anomaly decision functions across an arbitrary negative-to-positive scale. BehaveAuth converts these raw scores into actionable percentile-based **Trust Scores**, normalized between **0.0 and 1.0**.
+
+- **Positive anomaly score**: Maps tightly to the user's baseline → **Normal behavior** (Trust approaching 1.0)
+- **Negative anomaly score**: Falls outside standard distribution → **Suspicious behavior** (Trust approaching 0.0)
+
+During training, the system records the 10th and 25th percentiles of the baseline distribution to act as absolute thresholds.
+
+**Decision Engine Interpretation:**
+
+- **Trust Score > 0.70** → `ALLOW` session
+- **Trust Score 0.40 – 0.70** → Require `REAUTHENTICATE`
+- **Trust Score < 0.40** → `TERMINATE` session
+
+---
+
+## 7. Project Structure
+
+```text
+behaveauth/
+├── app/
+│   ├── main.py                 # FastAPI application and endpoint routing
+│   ├── feature_extraction.py   # Vector construction from behavioral schemas
+│   ├── ml_engine.py            # IsolationForest & percentile scaling logic
+│   ├── decision_engine.py      # Trust score thresholds policy definition
+│   ├── window_processor.py     # Stream buffer for temporal event aggregation
+│   └── schemas.py              # Pydantic data validation models
+├── feature_extraction/         # Keystroke/Mouse low-level feature parsers
+├── models/                     # Serialized joblib User profile artifacts
+├── data/                       # Local dataset storage
+├── logs/                       # Rotating application logs
+├── requirements.txt            # Project dependencies
 ```
 
-## Copyright (c) 2022 
+---
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (IMAPBotLyzer), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+## 8. API Endpoints
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+The system exposes a FastAPI backend for integration into broader authentication flows.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
- 
-For citation in your works and also understanding IMAPBotLyzer completely, you can find below published paper:
+### Health Check
 
-"Detecting IMAP Credential Stuﬃng Bots Using Behavioural Biometrics", Ashley Barkworth, Rehnuma Tabassum and Arash Habibi Lashkari, Tthe 12th International Conference on Communication and Network Security (ICCNS2022), Beijing, China.  
+**`GET /health`**
 
+_Example response:_
 
-## Project Team members
+```json
+{
+  "status": "ok"
+}
+```
 
-* [**Arash Habibi Lashkari:**](http://ahlashkari.com/index.asp) Supervisor
-* [**Ashley Sarah Barkworth:**](https://www.linkedin.com/in/ashley-barkworth) Research and Development (MCS student)
-* [**Rehnuma Tabassum:**](https://www.linkedin.com/in/rehnuma-tabassum-814818175) Research and Development (MCS student)
+---
+
+### Train Behavioral Profile
+
+**`POST /train`**
+
+Submits an array of `BehaviorData` windows to train a new Isolation Forest profile for a specific user ID. Requires a minimum of 5 historical windows (ideally 50+) to build a stable scaler distribution.
+
+_Example request:_
+
+```json
+{
+  "user_id": "user_test_123",
+  "training_data": [ ... ],
+  "use_reduced_features": false
+}
+```
+
+_Example response:_
+
+```json
+{
+  "status": "success",
+  "message": "Profile trained for user user_test_123"
+}
+```
+
+---
+
+### Analyze Behavior
+
+**`POST /analyze`**
+
+Evaluates a single window of keystroke and mouse data against the user's previously trained biometric profile.
+
+_Example request:_
+
+```json
+{
+  "user_id": "user_test_123",
+  "keystrokes": [
+    {
+      "key": "a",
+      "press_timestamp": 1710000001.21,
+      "release_timestamp": 1710000001.36
+    }
+  ],
+  "mouse_events": [
+    {
+      "x": 450,
+      "y": 310,
+      "timestamp": 1710000001.8,
+      "button": "NoButton",
+      "state": "Move"
+    }
+  ]
+}
+```
+
+_Example response (normal user):_
+
+```json
+{
+  "trust_score": 0.91,
+  "decision": "ALLOW"
+}
+```
+
+_Example response (anomalous behavior):_
+
+```json
+{
+  "trust_score": 0.06,
+  "decision": "TERMINATE"
+}
+```
+
+---
+
+## 9. How to Run the System
+
+To deploy the BehaveAuth backend locally, utilize a Python virtual environment.
+
+**1. Install Dependencies**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+**2. Start the FastAPI Server**
+
+```bash
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+---
+
+## 10. Manual Testing Guide
+
+A simulation script `example_requests.py` is provided to demonstrate the continuous authentication workflow.
+
+### Step 1 – Train a User Profile
+
+Generate an array of mock data windows and send them to the `/train` endpoint.
+
+Run the script locally:
+
+```bash
+python3 example_requests.py
+```
+
+_Expected output segment:_
+
+```text
+Training Response:
+{
+  "status": "success",
+  "message": "Profile trained for user user_test_123"
+}
+```
+
+### Step 2 – Test Normal Behavior
+
+The script subsequently fires a normal behavior data payload carrying slight jitter variations, similar to the training baseline.
+
+_Expected output segment:_
+
+```json
+{
+  "trust_score": 0.9,
+  "decision": "ALLOW"
+}
+```
+
+### Step 3 – Test Anomalous Behavior
+
+Finally, the script injects an `outlier` payload modifying flight times, hold durations, and spatial distances to simulate a hijacked session or distinct user.
+
+_Expected anomalous output segment:_
+
+```json
+{
+  "trust_score": 0.05,
+  "decision": "TERMINATE"
+}
+```
+
+### Postman Collection
+
+For easier GUI-based manual testing, a Postman collection has been provided.
+
+**1. Import Collection**
+Import the `behaveauth_postman_collection.json` file located in the root directory directly into Postman.
+
+**2. Included Endpoints**
+The collection comes pre-configured with 4 requests containing raw JSON payloads:
+
+- `1. Health Check`
+- `2. Train User Profile (50 Windows)`: Generates the necessary historical variance data.
+- `3. Analyze Behavior (Normal)`: Tests the model with an `ALLOW` bounded behavioral window.
+- `4. Analyze Behavior (Anomaly)`: Tests an extreme outlier resulting in `TERMINATE`.
+
+This avoids the need to manually construct the dense 131-dimension capable JSON event vectors during API debugging.
+
+---
+
+## 11. Example Logs
+
+The backend outputs structured `logging` traces to monitor feature extraction and anomaly scaling in real-time.
+
+_Example Output:_
+
+```text
+2026-03-09 16:17:21,952 [INFO] Received analysis request for user_id=user_test_123 (20 keystrokes, 10 mouse events)
+2026-03-09 16:17:21,953 [INFO] Feature vector preview: [3.88, 0.099, 0.109, 0.091, 0.005, 0.298, 0.332, 0.262, ...]
+2026-03-09 16:17:21,998 [INFO] Analysis complete for user_id=user_test_123 | Raw Score: 0.107 | Trust: 0.908 | Decision: ALLOW
+```
+
+---
+
+## 12. Limitations
+
+While effective, continuous behavioral authentication features inherent complexities:
+
+- **Baseline Requirements**: The anomaly models require sufficient high-quality historical training data to accurately identify standard deviations.
+- **Behavioral Drift**: User biometrics subtly shift over months/years depending on fatigue, emotional states, or physical hardware changes.
+- **False Positives**: Abnormal physiological states (e.g., injuries, extreme stress) may flag legitimate users as impostors.
+- **Hardware Variance**: Differences in peripheral hardware (e.g., swapping a mechanical keyboard for a flat laptop keyboard, changing mouse DPI) will severely alter temporal metrics and trigger false re-authentications.
+
+---
+
+## 13. Future Improvements
+
+To scale this prototype into a production-ready security framework, the following enhancements are recommended:
+
+- **Adaptive Retraining**: Implement automated profile drift capturing, sequentially adding verified `ALLOW` windows to a moving baseline.
+- **Feature Reduction**: Integrate PCA/Shapley Value analysis to run continuous selection on the 131-dimension vector to boost low-end system inference bounds.
+- **Device Fingerprinting**: Correlate behavioral anomaly scores with browser fingerprints and device IDs.
+- **Contextual Signals**: Incorporate secondary features like IP tracking, network locations, and time-of-day behavioral patterns.
+- **Multi-Modal Ensembles**: Decouple keystroke and mouse anomaly forests to allow independent voting rather than unified scalar failure.
+- **Federated Learning**: Aggregate generalized impostor behaviors across tenant organizations while maintaining localized user baselines.
